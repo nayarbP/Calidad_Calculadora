@@ -27,9 +27,10 @@ class CalculadoraError:
     def create_buttons(self):
         frame = tk.Frame(self.root, bd=0, width=40, height=50, relief=tk.RIDGE)
         
-        # --- FILA 1: C, * ---
+        # --- FILA 1: C, *, - ---
         self.crear_boton(frame, "C", 1, 0, lambda: self.btn_clear())
-        self.crear_boton(frame, "*", 1, 1, lambda: self.btn_click("*"))  # BOTÓN DE MULTIPLICAR
+        self.crear_boton(frame, "*", 1, 1, lambda: self.btn_click("*"))   # Multiplica (pero truqueado)
+        self.crear_boton(frame, "-", 1, 2, lambda: self.btn_click("-"))   # Resta normal
         
         # --- FILA 2 ---
         self.crear_boton(frame, "7", 2, 0, lambda: self.btn_click(7))
@@ -56,7 +57,8 @@ class CalculadoraError:
     def crear_boton(self, frame, text, row, col, command):
         tk.Button(frame, text=text, width=10, height=3, bd=0, bg="#fff",
                    cursor="hand2", command=command).grid(row=row, column=col, padx=1, pady=1)
-        
+
+    # --- LOGICA ---
     def btn_click(self, item):
         self.ecuacion = self.ecuacion + str(item)
         self.input_text.set(self.ecuacion)
@@ -68,11 +70,14 @@ class CalculadoraError:
     def btn_igual(self):
         try:
             resultado = ""
+
             if "*" in self.ecuacion:
                 ecuacion_adulterada = self.ecuacion.replace("*", "+")
                 resultado = str(eval(ecuacion_adulterada)) 
-                print(f"[DEBUG] Multiplicación detectada → cambiada por suma: {ecuacion_adulterada}")
+                print(f"[DEBUG] Multiplicación → Suma: {ecuacion_adulterada}")
+            
             else:
+                # Resta funciona normal
                 resultado = str(eval(self.ecuacion))
 
             self.input_text.set(resultado)
@@ -81,6 +86,7 @@ class CalculadoraError:
         except Exception as e:
             self.input_text.set("Error")
             self.ecuacion = ""
+
 if __name__ == "__main__":
     root = tk.Tk()
     app = CalculadoraError(root)
